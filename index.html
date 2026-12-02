@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Web con Registro de Usuarios</title>
+  <!-- Cargamos la librería de Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 50px auto;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      margin: 8px 0;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      cursor: pointer;
+    }
+    .oculto {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA 1: Menú de Acceso -->
+  <div id="seccion-acceso">
+    <h2>Bienvenido a mi Web</h2>
+    <p>Ingresa tus datos o entra como invitado:</p>
+    
+    <input type="email" id="email" placeholder="Correo electrónico"><br>
+    <input type="password" id="password" placeholder="Contraseña"><br><br>
+
+    <button type="button" onclick="iniciarSesion()">Iniciar Sesión</button>
+    <button type="button" onclick="registrarUsuario()">Registrarse</button>
+    <hr>
+    <button type="button" onclick="entrarInvitado()">Entrar como Invitado</button>
+  </div>
+
+  <!-- PANTALLA 2: Panel cuando la persona entra a la web -->
+  <div id="seccion-panel" class="oculto">
+    <h2 id="mensaje-bienvenida"></h2>
+    <p id="info-rol"></p>
+    <button type="button" onclick="cerrarSesion()">Cerrar Sesión / Salir</button>
+  </div>
+
+  <script>
+    // 1. ESCRIBE AQUÍ TUS CLAVES REALES ENTRE LAS COMILLAS
+    const SUPABASE_URL = 'https://fslqmufsaqggmrlsidpp.supabase.co/rest/v1/';
+    const SUPABASE_KEY = 'sb_publishable_nyLfzwxfKzmOjH1yBVrrDQ_5oJcwh-w';
+
+    // Inicialización segura de Supabase
+    let supabaseClient = null;
+    try {
+      if (typeof supabase !== 'undefined' && SUPABASE_URL !== 'TU_URL_DE_SUPABASE') {
+        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (e) {
+      console.warn("Supabase aún no está configurado correctamente:", e);
+    }
+
+    // Función para el acceso en modo Invitado (funciona SIEMPRE)
+    function entrarInvitado() {
+      mostrarPanel('¡Bienvenido, Visitante!', 'Modo: Invitado (sin registro)');
+    }
+
+    // Función visual para cambiar entre la pantalla de Login y el Panel
+    function mostrarPanel(mensaje, rol) {
+      document.getElementById('seccion-acceso').classList.add('oculto');
+      document.getElementById('seccion-panel').classList.remove('oculto');
+      document.getElementById('mensaje-bienvenida').innerText = mensaje;
+      document.getElementById('info-rol').innerText = rol;
+    }
+
+    // Función para volver al inicio
+    function cerrarSesion() {
+      if (supabaseClient) supabaseClient.auth.signOut();
+      document.getElementById('seccion-panel').classList.add('oculto');
+      document.getElementById('seccion-acceso').classList.remove('oculto');
+      document.getElementById('email').value = '';
+      document.getElementById('password').value = '';
+    }
+
+    // Función para registrar un nuevo usuario
+    async function registrarUsuario() {
+      if (!supabaseClient) return alert('Por favor pega tu URL y Publishable Key de Supabase en el código.');
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) return alert('Por favor escribe email y contraseña.');
+
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+
+      if (error) {
+        alert('Error al registrar: ' + error.message);
+      } else {
+        alert('¡Registro correcto! Revisa tu correo electrónico para confirmar la cuenta.');
+      }
+    }
+
+    // Función para iniciar sesión con un usuario existente
+    async function iniciarSesion() {
+      if (!supabaseClient) return alert('Por favor pega tu URL y Publishable Key de Supabase en el código.');
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) return alert('Por favor escribe email y contraseña.');
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        alert('Error al iniciar sesión: ' + error.message);
+      } else {
+        mostrarPanel(`¡Hola de nuevo, ${data.user.email}!`, 'Modo: Usuario Registrado');
+      }
+    }
+  </script>
+</body>
+</html>
