@@ -3,32 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Web con Registro de Usuarios</title>
-  <!-- Cargamos la librería de Supabase -->
+  <title>MyAnime - Lista de Favoritos</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
       max-width: 500px;
-      margin: 50px auto;
+      margin: 40px auto;
       padding: 20px;
       text-align: center;
       border: 1px solid #ccc;
       border-radius: 8px;
     }
     input {
-      width: 80%;
+      width: 75%;
       padding: 10px;
       margin: 8px 0;
       box-sizing: border-box;
     }
     button {
-      padding: 10px 20px;
+      padding: 10px 16px;
       margin: 5px;
       cursor: pointer;
     }
-    .oculto {
-      display: none;
+    .oculto { display: none; }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      text-align: left;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: #f4f4f4;
+      border-radius: 4px;
+    }
+    .btn-borrar {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
     }
   </style>
 </head>
@@ -36,7 +55,7 @@
 
   <!-- PANTALLA 1: Menú de Acceso -->
   <div id="seccion-acceso">
-    <h2>Bienvenido a mi Web</h2>
+    <h2>Bienvenido a MyAnime</h2>
     <p>Ingresa tus datos o entra como invitado:</p>
     
     <input type="email" id="email" placeholder="Correo electrónico"><br>
@@ -48,81 +67,146 @@
     <button type="button" onclick="entrarInvitado()">Entrar como Invitado</button>
   </div>
 
-  <!-- PANTALLA 2: Panel cuando la persona entra a la web -->
+  <!-- PANTALLA 2: Panel de Usuario -->
   <div id="seccion-panel" class="oculto">
     <h2 id="mensaje-bienvenida"></h2>
     <p id="info-rol"></p>
+
+    <!-- Sección exclusiva para usuarios registrados -->
+    <div id="zona-favoritos" class="oculto">
+      <hr>
+      <h3>Mis Animes Favoritos</h3>
+      <input type="text" id="nuevo-anime" placeholder="Ej. Attack on Titan, Naruto...">
+      <button type="button" onclick="agregarAnime()">Añadir</button>
+      <ul id="lista-animes"></ul>
+    </div>
+
+    <hr>
     <button type="button" onclick="cerrarSesion()">Cerrar Sesión / Salir</button>
   </div>
 
   <script>
-    // 1. ESCRIBE AQUÍ TUS CLAVES REALES ENTRE LAS COMILLAS
+    // 1. PEGA AQUÍ TUS CLAVES REALES DE SUPABASE
     const SUPABASE_URL = 'https://fslqmufsaqggmrlsidpp.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_nyLfzwxfKzmOjH1yBVrrDQ_5oJcwh-w';
 
-    // Inicialización segura de Supabase
-    let supabaseClient = null;
-    try {
-      if (typeof supabase !== 'undefined' && SUPABASE_URL !== 'TU_URL_DE_SUPABASE') {
-        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // --- AUTENTICACIÓN ---
+
+    async function registrarUsuario() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      if (!email || !password) return alert('Escribe email y contraseña.');
+
+      const { error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) alert('Error al registrar: ' + error.message);
+      else alert('¡Registro correcto! Revisa tu correo para confirmar la cuenta.');
+    }
+
+    async function iniciarSesion() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      if (!email || !password) return alert('Escribe email y contraseña.');
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert('Error al iniciar sesión: ' + error.message);
+      } else {
+        mostrarPanel(`¡Hola, ${data.user.email}!`, 'Modo: Usuario Registrado', true);
+        cargarAnimes(); // Cargar su lista privada desde Supabase
       }
-    } catch (e) {
-      console.warn("Supabase aún no está configurado correctamente:", e);
     }
 
-    // Función para el acceso en modo Invitado (funciona SIEMPRE)
     function entrarInvitado() {
-      mostrarPanel('¡Bienvenido, Visitante!', 'Modo: Invitado (sin registro)');
+      mostrarPanel('¡Bienvenido, Visitante!', 'Modo: Invitado (regístrate para guardar tus animes)', false);
     }
 
-    // Función visual para cambiar entre la pantalla de Login y el Panel
-    function mostrarPanel(mensaje, rol) {
+    function mostrarPanel(mensaje, rol, esRegistrado) {
       document.getElementById('seccion-acceso').classList.add('oculto');
       document.getElementById('seccion-panel').classList.remove('oculto');
       document.getElementById('mensaje-bienvenida').innerText = mensaje;
       document.getElementById('info-rol').innerText = rol;
+
+      if (esRegistrado) {
+        document.getElementById('zona-favoritos').classList.remove('oculto');
+      } else {
+        document.getElementById('zona-favoritos').classList.add('oculto');
+      }
     }
 
-    // Función para volver al inicio
-    function cerrarSesion() {
-      if (supabaseClient) supabaseClient.auth.signOut();
+    async function cerrarSesion() {
+      await supabaseClient.auth.signOut();
       document.getElementById('seccion-panel').classList.add('oculto');
       document.getElementById('seccion-acceso').classList.remove('oculto');
       document.getElementById('email').value = '';
       document.getElementById('password').value = '';
+      document.getElementById('lista-animes').innerHTML = '';
     }
 
-    // Función para registrar un nuevo usuario
-    async function registrarUsuario() {
-      if (!supabaseClient) return alert('Por favor pega tu URL y Publishable Key de Supabase en el código.');
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
+    // --- BASE DE DATOS (CRUD CON RLS) ---
 
-      if (!email || !password) return alert('Por favor escribe email y contraseña.');
+    // Leer los animes del usuario conectado
+    async function cargarAnimes() {
+      const lista = document.getElementById('lista-animes');
+      lista.innerHTML = '<li>Cargando lista...</li>';
 
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      // Gracias a RLS, Supabase solo devuelve los del usuario actual
+      const { data, error } = await supabaseClient
+        .from('animes_favoritos')
+        .select('*')
+        .order('creado_en', { ascending: false });
 
       if (error) {
-        alert('Error al registrar: ' + error.message);
+        lista.innerHTML = '<li>Error al cargar: ' + error.message + '</li>';
+        return;
+      }
+
+      lista.innerHTML = '';
+      if (data.length === 0) {
+        lista.innerHTML = '<li>Aún no has guardado ningún anime.</li>';
+        return;
+      }
+
+      data.forEach(anime => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span>${anime.titulo}</span>
+          <button class="btn-borrar" onclick="borrarAnime(${anime.id})">X</button>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+    // Guardar un nuevo anime
+    async function agregarAnime() {
+      const input = document.getElementById('nuevo-anime');
+      const titulo = input.value.trim();
+      if (!titulo) return alert('Escribe el nombre de un anime.');
+
+      const { error } = await supabaseClient
+        .from('animes_favoritos')
+        .insert([{ titulo: titulo }]);
+
+      if (error) {
+        alert('Error al guardar: ' + error.message);
       } else {
-        alert('¡Registro correcto! Revisa tu correo electrónico para confirmar la cuenta.');
+        input.value = '';
+        cargarAnimes(); // Refrescar la lista en pantalla
       }
     }
 
-    // Función para iniciar sesión con un usuario existente
-    async function iniciarSesion() {
-      if (!supabaseClient) return alert('Por favor pega tu URL y Publishable Key de Supabase en el código.');
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
-
-      if (!email || !password) return alert('Por favor escribe email y contraseña.');
-
-      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+    // Borrar un anime
+    async function borrarAnime(id) {
+      const { error } = await supabaseClient
+        .from('animes_favoritos')
+        .delete()
+        .eq('id', id);
 
       if (error) {
-        alert('Error al iniciar sesión: ' + error.message);
+        alert('Error al borrar: ' + error.message);
       } else {
-        mostrarPanel(`¡Hola de nuevo, ${data.user.email}!`, 'Modo: Usuario Registrado');
+        cargarAnimes();
       }
     }
   </script>
