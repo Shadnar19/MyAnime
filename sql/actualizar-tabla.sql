@@ -25,6 +25,15 @@ alter table public.animes_favoritos
   add constraint animes_favoritos_estado_check
   check (estado in ('viendo', 'pendiente', 'completado'));
 
+-- 3b. Tu puntuación personal (1 a 10, opcional)
+alter table public.animes_favoritos
+  add column if not exists mi_puntuacion smallint;
+alter table public.animes_favoritos
+  drop constraint if exists animes_favoritos_mi_puntuacion_check;
+alter table public.animes_favoritos
+  add constraint animes_favoritos_mi_puntuacion_check
+  check (mi_puntuacion between 1 and 10);
+
 -- 4. Evitar duplicados: un usuario no puede guardar dos veces el mismo anime
 create unique index if not exists animes_usuario_anilist_unico
   on public.animes_favoritos (user_id, anilist_id)

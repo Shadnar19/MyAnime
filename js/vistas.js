@@ -20,6 +20,7 @@ export function tarjeta(anime) {
         ${img}
         ${est ? `<span class="chip-estado e-${est}">${esc(ESTADOS[est])}</span>` : ''}
         ${anime.puntuacion ? `<span class="chip-nota">★ ${esc(Number(anime.puntuacion).toFixed(1))}</span>` : ''}
+        ${guardado && guardado.mi_puntuacion ? `<span class="chip-mia" title="Tu puntuación">Tú ${esc(guardado.mi_puntuacion)}</span>` : ''}
       </div>
       <h3>${esc(anime.titulo)}</h3>
       <p>${esc(anime.extra || '')}</p>
@@ -153,7 +154,7 @@ export function pintarMis() {
   const cuenta = { viendo: 0, pendiente: 0, completado: 0 };
   lista.forEach((a) => { if (cuenta[a.estado] !== undefined) cuenta[a.estado]++; });
 
-  const notas = lista.filter((a) => a.puntuacion != null).map((a) => Number(a.puntuacion));
+  const notas = lista.filter((a) => a.mi_puntuacion != null).map((a) => Number(a.mi_puntuacion));
   const media = notas.length ? (notas.reduce((x, y) => x + y, 0) / notas.length).toFixed(1) : '—';
 
   const pestanas = [['todos', 'Todos', total]]
@@ -163,7 +164,7 @@ export function pintarMis() {
     <div class="stats-cab">
       <div class="stat"><b>${total}</b><span>animes en tu lista</span></div>
       <div class="stat"><b>${cuenta.completado}</b><span>completados</span></div>
-      <div class="stat"><b>${media}</b><span>nota media</span></div>
+      <div class="stat"><b>${media}</b><span>tu nota media</span></div>
     </div>
     <div class="medidor" aria-hidden="true">
       ${Object.keys(ESTADOS).map((k) => `<i class="seg e-${k}" style="flex:${cuenta[k]} 1 0"></i>`).join('')}

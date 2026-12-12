@@ -14,13 +14,14 @@ export const buscadorAbierto = () => !$('buscador').classList.contains('oculto')
 export function abrirBuscador() {
   $('buscador').classList.remove('oculto');
   document.body.classList.add('sin-scroll');
+  $('buscar-input').value = '';   // siempre se abre vacío
   mensaje('Escribe al menos 2 letras para buscar.');
   $('buscar-input').focus();
-  $('buscar-input').select();
 }
 
 export function cerrarBuscador() {
   $('buscador').classList.add('oculto');
+  $('buscar-input').value = '';
   document.body.classList.remove('sin-scroll');
   if (controlador) controlador.abort();
 }

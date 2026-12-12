@@ -14,7 +14,7 @@ export async function cargar() {
 }
 
 // Crear
-export async function guardar(anime, estado) {
+export async function guardar(anime, estado, miNota = null) {
   const { error } = await db.from(TABLA).insert([{
     titulo: anime.titulo,
     anilist_id: anime.anilist_id,
@@ -23,7 +23,8 @@ export async function guardar(anime, estado) {
     sinopsis: anime.sinopsis,
     generos: anime.generos,
     extra: anime.extra,
-    estado
+    estado,
+    mi_puntuacion: miNota
   }]);
   if (error) {
     if (error.code === '23505') throw new Error('Ya tienes este anime en tu lista.');
@@ -34,6 +35,12 @@ export async function guardar(anime, estado) {
 // Actualizar el estado
 export async function cambiarEstado(id, estado) {
   const { error } = await db.from(TABLA).update({ estado }).eq('id', id);
+  if (error) throw error;
+}
+
+// Actualizar tu puntuación personal (1-10, o null para quitarla)
+export async function cambiarNota(id, nota) {
+  const { error } = await db.from(TABLA).update({ mi_puntuacion: nota }).eq('id', id);
   if (error) throw error;
 }
 

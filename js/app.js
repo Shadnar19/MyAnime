@@ -59,9 +59,6 @@ function pintarCabecera() {
   $('user-email').textContent = u ? u.email : '';
   $('btn-entrar').classList.toggle('oculto', !!u);
   $('btn-salir').classList.toggle('oculto', !u);
-  const badge = $('badge-total');
-  badge.textContent = S.misAnimes.length;
-  badge.classList.toggle('oculto', !u || S.misAnimes.length === 0);
 }
 
 function refrescarTodo() {

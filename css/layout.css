@@ -108,9 +108,13 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 60px; min-he
 }
 .fila-flechas button:hover { background: var(--acento); border-color: var(--acento); }
 
+/* El carrusel recorta lo que sobresale (overflow), así que le damos margen interior
+   para que el borde y la sombra de las tarjetas al hacer hover no se corten. */
 .carril {
-  display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px;
-  scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--linea) transparent;
+  display: flex; gap: 16px; overflow-x: auto;
+  padding: 14px 10px 22px; margin: -14px -10px -12px;
+  scroll-snap-type: x proximity; scroll-padding-inline: 10px;
+  scrollbar-width: thin; scrollbar-color: var(--linea) transparent;
 }
 .carril .tarjeta { flex: 0 0 clamp(140px, 16vw, 190px); scroll-snap-align: start; }
 

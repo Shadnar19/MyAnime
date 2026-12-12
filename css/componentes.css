@@ -118,7 +118,51 @@
 .modal-info h2 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); letter-spacing: -.02em; padding-right: 40px; }
 .modal-meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--suave); font-size: .9rem; }
 .modal-meta .nota { color: #ffd166; font-weight: 700; }
-.modal-sin { color: #cfcdd6; line-height: 1.65; font-size: .95rem; white-space: pre-line; max-height: 240px; overflow-y: auto; padding-right: 6px; }
+.modal-sin {
+  color: #cfcdd6; line-height: 1.65; font-size: .95rem; white-space: pre-line;
+  max-height: 220px; overflow-y: auto; padding-right: 14px;
+  /* barra de scroll fina y discreta */
+  scrollbar-width: thin; scrollbar-color: #3a3a46 transparent;
+  /* se desvanece abajo para sugerir que hay más texto */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  padding-bottom: 22px;
+}
+.modal-sin::-webkit-scrollbar { width: 6px; }
+.modal-sin::-webkit-scrollbar-track { background: transparent; }
+.modal-sin::-webkit-scrollbar-thumb { background: #3a3a46; border-radius: 6px; }
+.modal-sin::-webkit-scrollbar-thumb:hover { background: var(--acento); }
+.modal-sin::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+/* Barra de scroll de toda la web, a juego */
+html { scrollbar-width: thin; scrollbar-color: #33333d var(--fondo); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--fondo); }
+::-webkit-scrollbar-thumb { background: #33333d; border-radius: 10px; border: 2px solid var(--fondo); }
+::-webkit-scrollbar-thumb:hover { background: var(--acento); }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.modal-caja { scrollbar-width: thin; scrollbar-color: #33333d transparent; }
+
+/* Tu puntuación (estrellas 1-10) */
+.bloque { display: grid; gap: 8px; }
+.aviso .opc { opacity: .7; }
+.mi-nota-num { color: var(--acento); margin-left: 6px; }
+.estrellas { display: flex; gap: 2px; }
+.estrella {
+  background: none; border: none; padding: 2px; line-height: 1;
+  font-size: 1.7rem; color: #3a3a46; transition: color .12s, transform .12s;
+}
+.estrella.on { color: #ffd166; }
+/* vista previa al pasar el ratón: ilumina hasta la estrella señalada */
+.estrellas:hover .estrella { color: #ffd166; }
+.estrellas .estrella:hover ~ .estrella { color: #3a3a46; }
+.estrella:hover { transform: scale(1.18); }
+
+.chip-mia {
+  position: absolute; right: 8px; bottom: 8px;
+  background: var(--acento); color: #fff; font-size: .75rem; font-weight: 700;
+  padding: 3px 8px; border-radius: 6px;
+}
 
 .modal-acciones { display: grid; gap: 12px; padding-top: 6px; border-top: 1px solid var(--linea); margin-top: 4px; }
 .modal-acciones .aviso { color: var(--suave); font-size: .9rem; }
