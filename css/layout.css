@@ -1,0 +1,195 @@
+/* =====================================================
+   LAYOUT: cabecera, vistas, hero, filas, mi lista, acceso, pie
+   ===================================================== */
+
+/* ---------- Cabecera ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 60;
+  display: flex; align-items: center; gap: 24px;
+  padding: 14px var(--pad);
+  background: rgba(10, 10, 13, .82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--linea);
+}
+.marca {
+  font-family: var(--fuente-titulo); font-weight: 800; font-size: 1.35rem;
+  letter-spacing: -.02em; text-decoration: none;
+}
+.marca span { color: var(--acento); }
+
+.menu { display: flex; gap: 4px; }
+.menu button {
+  background: none; border: none; color: var(--suave);
+  padding: 8px 14px; border-radius: 8px; font-weight: 500; font-size: .95rem;
+  position: relative; transition: color .2s;
+}
+.menu button:hover { color: var(--texto); }
+.menu button.activo { color: var(--texto); }
+.menu button.activo::after {
+  content: ''; position: absolute; left: 14px; right: 14px; bottom: 0;
+  height: 2px; background: var(--acento); border-radius: 2px;
+}
+.insignia {
+  display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px;
+  background: var(--acento-suave); color: var(--acento);
+  border-radius: 999px; font-size: .75rem; font-weight: 700; text-align: center;
+}
+
+.acciones { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.btn-buscar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--superficie); border: 1px solid var(--linea);
+  color: var(--suave); padding: 8px 12px; border-radius: 10px; font-size: .9rem;
+  transition: border-color .2s, color .2s;
+}
+.btn-buscar:hover { border-color: var(--suave); color: var(--texto); }
+.user-email { color: var(--suave); font-size: .85rem; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Vistas ---------- */
+main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 60px; min-height: 70vh; }
+.vista { animation: vista-entra .4s ease; }
+@keyframes vista-entra { from { opacity: 0; transform: translateY(8px); } }
+.titulo-pagina { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.03em; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; margin-top: 20px;
+  min-height: min(74vh, 600px);
+  border-radius: 20px; overflow: hidden;
+  background: var(--superficie);
+  display: flex; align-items: flex-end;
+}
+.hero-fondo {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center 25%;
+  animation: hero-zoom 9s ease-out forwards;
+}
+@keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+.hero-vela {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10,10,13,.95) 0%, rgba(10,10,13,.65) 42%, rgba(10,10,13,.05) 100%),
+    linear-gradient(0deg, rgba(10,10,13,.95) 0%, transparent 45%);
+}
+.hero-cont {
+  position: relative; padding: clamp(24px, 5vw, 56px); max-width: 640px;
+  animation: hero-texto .7s .1s both cubic-bezier(.2, .9, .2, 1);
+}
+@keyframes hero-texto { from { opacity: 0; transform: translateY(22px); } }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.8rem); letter-spacing: -.03em; margin-bottom: 14px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--suave); font-size: .9rem; margin-bottom: 14px; }
+.hero-meta .nota { color: #ffd166; font-weight: 700; }
+.hero-sin {
+  color: #cfcdd6; max-width: 54ch; margin-bottom: 24px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hero-botones { display: flex; align-items: center; gap: 18px; }
+.hero-puntos { display: flex; gap: 8px; }
+.hero-puntos button {
+  width: 28px; height: 4px; border: none; border-radius: 4px; padding: 0;
+  background: rgba(255,255,255,.25); transition: background .2s, width .3s;
+}
+.hero-puntos button.activo { background: var(--acento); width: 44px; }
+
+/* ---------- Filas (carruseles) ---------- */
+.fila { margin-top: 56px; }
+.fila-cab { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+.fila-num {
+  font-family: var(--fuente-titulo); font-weight: 800; font-size: 3.4rem; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px #3a3a46;
+}
+.fila-cab h2 { font-size: 1.5rem; letter-spacing: -.02em; }
+.fila-cab p { color: var(--suave); font-size: .9rem; margin-top: 4px; }
+.fila-flechas { margin-left: auto; display: flex; gap: 8px; }
+.fila-flechas button {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--superficie); border: 1px solid var(--linea); font-size: 1.3rem; line-height: 1;
+  transition: background .2s, border-color .2s;
+}
+.fila-flechas button:hover { background: var(--acento); border-color: var(--acento); }
+
+.carril {
+  display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px;
+  scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--linea) transparent;
+}
+.carril .tarjeta { flex: 0 0 clamp(140px, 16vw, 190px); scroll-snap-align: start; }
+
+/* ---------- Mi lista ---------- */
+.mis-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 36px 0 24px; flex-wrap: wrap; }
+
+.stats {
+  background: var(--superficie); border: 1px solid var(--linea);
+  border-radius: 18px; padding: 24px;
+  display: grid; gap: 20px;
+}
+.stats-cab { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-end; }
+.stat b { display: block; font-family: var(--fuente-titulo); font-size: 3rem; line-height: 1; letter-spacing: -.03em; }
+.stat span { color: var(--suave); font-size: .85rem; }
+.medidor { display: flex; height: 10px; border-radius: 10px; overflow: hidden; background: var(--superficie2); }
+.medidor .seg { display: block; min-width: 0; }
+.seg.e-viendo { background: var(--viendo); }
+.seg.e-pendiente { background: var(--pendiente); }
+.seg.e-completado { background: var(--completado); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab {
+  background: var(--superficie2); border: 1px solid var(--linea);
+  padding: 9px 16px; border-radius: 999px; font-size: .9rem; font-weight: 500;
+  display: flex; align-items: center; gap: 8px; transition: border-color .2s, background .2s;
+}
+.tab:hover { border-color: var(--suave); }
+.tab.activa { background: var(--acento-suave); border-color: var(--acento); }
+.tab em { font-style: normal; color: var(--suave); font-weight: 700; }
+.tab .punto { width: 8px; height: 8px; border-radius: 50%; }
+.punto.e-viendo { background: var(--viendo); }
+.punto.e-pendiente { background: var(--pendiente); }
+.punto.e-completado { background: var(--completado); }
+
+.generos-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 22px 0 8px; }
+.generos-top .etq { color: var(--suave); font-size: .85rem; margin-right: 4px; }
+
+.rejilla {
+  display: grid; gap: 22px 16px; margin-top: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.vacio { text-align: center; padding: 90px 20px; display: grid; gap: 14px; justify-items: center; }
+.vacio h2 { font-size: 2rem; }
+.vacio p { color: var(--suave); max-width: 44ch; }
+.rejilla .vacio { grid-column: 1 / -1; padding: 50px 20px; }
+
+/* ---------- Acceso ---------- */
+.caja-acceso {
+  max-width: 440px; margin: 60px auto 0;
+  background: var(--superficie); border: 1px solid var(--linea);
+  border-radius: 20px; padding: 36px;
+}
+.caja-acceso h2 { font-size: 2rem; letter-spacing: -.02em; margin-bottom: 8px; }
+.caja-acceso form { margin-top: 24px; display: grid; gap: 6px; }
+.caja-acceso label { font-size: .8rem; color: var(--suave); margin-top: 8px; }
+.caja-acceso input {
+  width: 100%; padding: 12px 14px; font: inherit;
+  background: var(--fondo); color: var(--texto);
+  border: 1px solid var(--linea); border-radius: 10px; outline: none;
+}
+.caja-acceso input:focus { border-color: var(--acento); }
+.fila-botones { display: flex; gap: 10px; margin-top: 18px; }
+.fila-botones .btn { flex: 1; }
+
+/* ---------- Pie ---------- */
+.pie {
+  max-width: var(--max); margin: 0 auto; padding: 24px var(--pad) 40px;
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  border-top: 1px solid var(--linea); color: var(--suave); font-size: .85rem;
+}
+.pie a:hover { color: var(--acento); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .topbar { gap: 10px; flex-wrap: wrap; }
+  .menu { order: 3; width: 100%; }
+  .solo-escritorio, .user-email { display: none; }
+  .fila-num { font-size: 2.4rem; }
+  .fila-flechas { display: none; }
+  .hero { min-height: 520px; }
+}

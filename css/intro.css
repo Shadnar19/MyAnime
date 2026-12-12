@@ -1,0 +1,89 @@
+/* =====================================================
+   INTRO tipo opening de anime
+   ===================================================== */
+#intro {
+  position: fixed; inset: 0; z-index: 1000;
+  background: #050507;
+  display: grid; place-items: center;
+  overflow: hidden;
+  transition: opacity .7s ease, transform .7s ease;
+}
+#intro.saliendo { opacity: 0; transform: scale(1.06); pointer-events: none; }
+
+/* El "tajo" rojo que cruza la pantalla */
+.intro-tajo {
+  position: absolute; top: 0; bottom: 0; left: -25%; width: 150%;
+  background: var(--acento);
+  transform: translateX(-130%) skewX(-18deg);
+  animation: tajo 1.2s .25s cubic-bezier(.77, 0, .18, 1) forwards;
+}
+@keyframes tajo {
+  0%   { transform: translateX(-130%) skewX(-18deg); }
+  50%  { transform: translateX(0) skewX(-18deg); }
+  100% { transform: translateX(130%) skewX(-18deg); }
+}
+
+.intro-top {
+  position: absolute; top: 28px; left: 32px;
+  display: flex; gap: 12px;
+  font-size: .75rem; letter-spacing: .3em; color: var(--suave);
+  opacity: 0; animation: aparece .8s 1.2s forwards;
+}
+
+.intro-kanji {
+  position: absolute; right: 7vw; top: 50%; transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-size: clamp(3rem, 11vw, 9rem); font-weight: 700;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .22);
+  opacity: 0; animation: aparece 1.4s 1.3s forwards;
+}
+
+.intro-centro { position: relative; text-align: left; padding: 0 6vw; justify-self: start; }
+.intro-titulo {
+  display: flex; font-size: clamp(3.6rem, 14vw, 10.5rem);
+  font-weight: 800; letter-spacing: -.04em; line-height: .95;
+}
+.intro-titulo .l { display: inline-block; overflow: hidden; padding-bottom: .08em; }
+.intro-titulo .l i {
+  display: block; font-style: normal; transform: translateY(115%);
+  animation: sube .7s cubic-bezier(.2, .9, .2, 1) forwards;
+}
+.intro-titulo .l.acento i { color: var(--acento); }
+@keyframes sube { to { transform: none; } }
+
+.intro-sub {
+  margin-top: 14px; font-size: .9rem; letter-spacing: .4em; text-transform: uppercase;
+  color: var(--suave); opacity: 0; animation: aparece 1s 2.3s forwards;
+}
+@keyframes aparece { to { opacity: 1; } }
+
+.intro-pie {
+  position: absolute; left: 32px; right: 32px; bottom: 34px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.intro-cont {
+  font-family: var(--fuente-titulo); font-weight: 800; font-size: 3rem;
+  font-variant-numeric: tabular-nums; line-height: 1; color: var(--texto);
+}
+.intro-cont small { font-size: 1rem; color: var(--acento); margin-left: 4px; }
+
+#btn-skip {
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .25);
+  color: #fff; padding: 11px 20px; border-radius: 999px; font-size: .9rem;
+  backdrop-filter: blur(6px); transition: background .2s, border-color .2s;
+}
+#btn-skip:hover { background: var(--acento); border-color: var(--acento); }
+#btn-skip span { margin-left: 4px; }
+
+.intro-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.08); }
+.intro-barra span {
+  display: block; height: 100%; width: 0; background: var(--acento);
+  animation: progreso 4.8s linear forwards;
+}
+@keyframes progreso { to { width: 100%; } }
+
+@media (max-width: 600px) {
+  .intro-kanji { display: none; }
+  .intro-top { left: 20px; }
+  .intro-pie { left: 20px; right: 20px; }
+}
