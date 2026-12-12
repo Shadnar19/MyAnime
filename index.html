@@ -3,212 +3,732 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MyAnime - Lista de Favoritos</title>
+  <title>MyAnime</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg: #0f0f1a;
+      --panel: #1a1a2e;
+      --panel2: #232344;
+      --texto: #f1f1f7;
+      --suave: #9a9ab5;
+      --acento: #ff4d8d;
+      --acento2: #7c4dff;
+      --viendo: #29b6f6;
+      --pendiente: #ffb74d;
+      --completado: #66bb6a;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: Arial, sans-serif;
-      max-width: 500px;
-      margin: 40px auto;
-      padding: 20px;
-      text-align: center;
-      border: 1px solid #ccc;
-      border-radius: 8px;
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--texto);
     }
-    input {
-      width: 75%;
-      padding: 10px;
-      margin: 8px 0;
-      box-sizing: border-box;
+    button { font-family: inherit; cursor: pointer; }
+    .oculto { display: none !important; }
+
+    /* ---------- INTRO ---------- */
+    #intro {
+      position: fixed; inset: 0; z-index: 1000;
+      background: radial-gradient(circle at center, #2a1050 0%, #0a0a14 70%);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      transition: opacity .8s ease;
     }
-    button {
-      padding: 10px 16px;
-      margin: 5px;
-      cursor: pointer;
+    #intro.saliendo { opacity: 0; pointer-events: none; }
+    #intro::before {
+      content: '';
+      position: absolute; width: 250vmax; height: 250vmax;
+      left: 50%; top: 50%; margin: -125vmax 0 0 -125vmax;
+      background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.07) 0 1.5deg, transparent 1.5deg 7deg);
+      animation: girar 40s linear infinite;
     }
-    .oculto { display: none; }
-    ul {
-      list-style: none;
-      padding: 0;
-      margin-top: 20px;
-      text-align: left;
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .intro-centro { position: relative; text-align: center; }
+    .kanji {
+      font-size: clamp(2rem, 7vw, 4rem);
+      letter-spacing: .4em;
+      color: var(--acento);
+      opacity: 0;
+      animation: aparecer 1s .3s forwards;
     }
-    li {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px;
-      margin-bottom: 6px;
-      background: #f4f4f4;
-      border-radius: 4px;
+    .intro-titulo {
+      margin: 10px 0;
+      font-size: clamp(3rem, 14vw, 8rem);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: -2px;
+      display: flex; justify-content: center;
     }
-    .btn-borrar {
-      background: #ff4d4d;
-      color: white;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 4px;
+    .intro-titulo span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(60px) skewX(-15deg) scale(1.4);
+      background: linear-gradient(180deg, #fff 30%, var(--acento) 100%);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+      animation: golpe .5s cubic-bezier(.2,1.6,.4,1) forwards;
+      text-shadow: 0 0 30px rgba(255,77,141,.5);
     }
+    @keyframes golpe { to { opacity: 1; transform: none; } }
+    @keyframes aparecer { to { opacity: 1; } }
+    .intro-sub {
+      color: var(--suave);
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: aparecer 1s 2.2s forwards;
+    }
+    .flash {
+      position: absolute; inset: 0; background: #fff; opacity: 0;
+      animation: flash .5s 2s;
+      pointer-events: none;
+    }
+    @keyframes flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+    #btn-skip {
+      position: absolute; right: 20px; bottom: 30px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.35);
+      color: #fff; padding: 10px 18px; border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    #btn-skip:hover { background: rgba(255,255,255,.25); }
+    .intro-barra {
+      position: absolute; left: 0; bottom: 0; height: 4px; width: 100%;
+      background: rgba(255,255,255,.1);
+    }
+    .intro-barra span {
+      display: block; height: 100%; width: 0;
+      background: linear-gradient(90deg, var(--acento), var(--acento2));
+      animation: progreso 5.5s linear forwards;
+    }
+    @keyframes progreso { to { width: 100%; } }
+
+    /* ---------- CABECERA ---------- */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
+      padding: 12px 24px;
+      background: rgba(15,15,26,.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--panel2);
+    }
+    .logo {
+      font-size: 1.5rem; font-weight: 900; font-style: italic;
+      background: linear-gradient(90deg, var(--acento), var(--acento2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    nav { display: flex; gap: 6px; }
+    nav button, .btn-user {
+      background: transparent; color: var(--suave);
+      border: none; padding: 8px 14px; border-radius: 8px; font-size: 1rem;
+    }
+    nav button.activo { background: var(--panel2); color: var(--texto); }
+    nav button:hover, .btn-user:hover { color: var(--texto); }
+    .zona-user { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--suave); }
+    .btn-primario {
+      background: linear-gradient(90deg, var(--acento), var(--acento2));
+      color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600;
+    }
+    .btn-primario:hover { filter: brightness(1.1); }
+    .btn-sec {
+      background: var(--panel2); color: var(--texto);
+      border: 1px solid #3a3a66; padding: 8px 14px; border-radius: 8px;
+    }
+    .btn-sec:hover { border-color: var(--acento); }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; }
+
+    /* ---------- BUSCADOR ---------- */
+    .buscador { position: relative; max-width: 640px; margin: 10px auto 30px; }
+    .buscador input {
+      width: 100%; padding: 14px 18px; font-size: 1.05rem;
+      background: var(--panel); color: var(--texto);
+      border: 2px solid var(--panel2); border-radius: 12px; outline: none;
+    }
+    .buscador input:focus { border-color: var(--acento2); }
+    #resultados {
+      position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px;
+      background: var(--panel); border: 1px solid var(--panel2); border-radius: 12px;
+      max-height: 70vh; overflow-y: auto; z-index: 40;
+      box-shadow: 0 12px 30px rgba(0,0,0,.5);
+    }
+    .res-item {
+      display: flex; gap: 12px; padding: 10px; cursor: pointer;
+      border-bottom: 1px solid var(--panel2);
+    }
+    .res-item:last-child { border-bottom: none; }
+    .res-item:hover { background: var(--panel2); }
+    .res-item img { width: 56px; height: 80px; object-fit: cover; border-radius: 6px; flex-shrink: 0; background: #000; }
+    .res-info { min-width: 0; }
+    .res-info h4 { margin: 0 0 4px; font-size: 1rem; }
+    .res-meta { font-size: .8rem; color: var(--suave); margin-bottom: 4px; }
+    .res-sin {
+      font-size: .8rem; color: var(--suave);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .res-msg { padding: 16px; color: var(--suave); text-align: center; }
+    .nota { color: var(--suave); text-align: center; }
+
+    /* ---------- GRID DE TARJETAS ---------- */
+    h2.titulo-seccion { margin: 30px 0 14px; font-size: 1.4rem; }
+    h2.titulo-seccion small { color: var(--suave); font-weight: 400; font-size: .85rem; margin-left: 8px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 16px;
+    }
+    .tarjeta {
+      position: relative; cursor: pointer;
+      background: var(--panel); border-radius: 10px; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .tarjeta:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(124,77,255,.35); }
+    .tarjeta img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #000; }
+    .tarjeta .sin-img {
+      width: 100%; aspect-ratio: 2/3; display: flex; align-items: center; justify-content: center;
+      color: var(--suave); background: var(--panel2); font-size: 2rem;
+    }
+    .tarjeta .nombre {
+      padding: 8px 10px; font-size: .9rem; font-weight: 600;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 3em;
+    }
+    .nota-badge {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(0,0,0,.75); color: #ffd54f;
+      padding: 3px 8px; border-radius: 6px; font-size: .8rem; font-weight: 700;
+    }
+    .estado-badge {
+      position: absolute; top: 8px; right: 8px;
+      padding: 3px 8px; border-radius: 6px; font-size: .7rem; font-weight: 700; color: #000;
+    }
+    .e-viendo { background: var(--viendo); }
+    .e-pendiente { background: var(--pendiente); }
+    .e-completado { background: var(--completado); }
+
+    /* ---------- MIS ANIMES: RECUENTO ---------- */
+    .recuento { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 20px; }
+    .chip {
+      background: var(--panel); border: 2px solid var(--panel2);
+      color: var(--texto); padding: 10px 16px; border-radius: 12px; text-align: center; min-width: 110px;
+    }
+    .chip b { display: block; font-size: 1.6rem; }
+    .chip span { font-size: .8rem; color: var(--suave); }
+    .chip.activo { border-color: var(--acento); }
+    .chip[data-f="viendo"] b { color: var(--viendo); }
+    .chip[data-f="pendiente"] b { color: var(--pendiente); }
+    .chip[data-f="completado"] b { color: var(--completado); }
+
+    /* ---------- ACCESO ---------- */
+    .caja-acceso {
+      max-width: 380px; margin: 40px auto; text-align: center;
+      background: var(--panel); padding: 30px; border-radius: 14px;
+    }
+    .caja-acceso input {
+      width: 100%; padding: 12px; margin: 6px 0;
+      background: var(--bg); color: var(--texto);
+      border: 1px solid var(--panel2); border-radius: 8px;
+    }
+    .caja-acceso .fila { display: flex; gap: 8px; margin-top: 12px; justify-content: center; }
+
+    /* ---------- MODAL ---------- */
+    #modal {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.75);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-caja {
+      background: var(--panel); border-radius: 14px; max-width: 760px; width: 100%;
+      max-height: 90vh; overflow-y: auto; position: relative;
+      display: flex; gap: 20px; padding: 24px;
+    }
+    .modal-caja img { width: 200px; border-radius: 10px; align-self: flex-start; flex-shrink: 0; }
+    .modal-cerrar {
+      position: absolute; top: 10px; right: 12px;
+      background: none; border: none; color: var(--suave); font-size: 1.6rem;
+    }
+    .modal-info h2 { margin: 0 0 8px; padding-right: 30px; }
+    .modal-meta { color: var(--suave); font-size: .9rem; margin-bottom: 12px; }
+    .modal-meta .nota-g { color: #ffd54f; font-weight: 700; }
+    .modal-sin { line-height: 1.55; font-size: .95rem; margin-bottom: 18px; white-space: pre-line; }
+    .modal-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .modal-acciones select {
+      background: var(--bg); color: var(--texto); border: 1px solid var(--panel2);
+      padding: 9px; border-radius: 8px;
+    }
+    .btn-borrar { background: #c62828; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; }
+    .btn-e { border: none; padding: 9px 14px; border-radius: 8px; color: #000; font-weight: 600; }
+    @media (max-width: 600px) {
+      .modal-caja { flex-direction: column; align-items: center; }
+      .modal-caja img { width: 150px; align-self: center; }
+    }
+    .aviso { padding: 20px; text-align: center; color: var(--suave); }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA 1: Menú de Acceso -->
-  <div id="seccion-acceso">
-    <h2>Bienvenido a MyAnime</h2>
-    <p>Ingresa tus datos o entra como invitado:</p>
-    
-    <input type="email" id="email" placeholder="Correo electrónico"><br>
-    <input type="password" id="password" placeholder="Contraseña"><br><br>
-
-    <button type="button" onclick="iniciarSesion()">Iniciar Sesión</button>
-    <button type="button" onclick="registrarUsuario()">Registrarse</button>
-    <hr>
-    <button type="button" onclick="entrarInvitado()">Entrar como Invitado</button>
+  <!-- ===== INTRO ===== -->
+  <div id="intro">
+    <div class="intro-centro">
+      <div class="kanji">アニメ</div>
+      <h1 class="intro-titulo" id="intro-titulo"></h1>
+      <p class="intro-sub">Tu lista · Tu historia</p>
+    </div>
+    <div class="flash"></div>
+    <button id="btn-skip" type="button">Saltar intro ⏭</button>
+    <div class="intro-barra"><span></span></div>
   </div>
 
-  <!-- PANTALLA 2: Panel de Usuario -->
-  <div id="seccion-panel" class="oculto">
-    <h2 id="mensaje-bienvenida"></h2>
-    <p id="info-rol"></p>
+  <!-- ===== CABECERA ===== -->
+  <header>
+    <div class="logo">MyAnime</div>
+    <nav>
+      <button type="button" data-vista="inicio" class="activo">Inicio</button>
+      <button type="button" data-vista="mis">Mis animes</button>
+    </nav>
+    <div class="zona-user">
+      <span id="user-email"></span>
+      <button type="button" id="btn-entrar" class="btn-primario">Entrar</button>
+      <button type="button" id="btn-salir" class="btn-sec oculto">Salir</button>
+    </div>
+  </header>
 
-    <!-- Sección exclusiva para usuarios registrados -->
-    <div id="zona-favoritos" class="oculto">
-      <hr>
-      <h3>Mis Animes Favoritos</h3>
-      <input type="text" id="nuevo-anime" placeholder="Ej. Attack on Titan, Naruto...">
-      <button type="button" onclick="agregarAnime()">Añadir</button>
-      <ul id="lista-animes"></ul>
+  <main>
+    <!-- Buscador -->
+    <div class="buscador">
+      <input type="text" id="buscar" placeholder="🔍 Busca un anime: Naruto, Attack on Titan..." autocomplete="off">
+      <div id="resultados" class="oculto"></div>
     </div>
 
-    <hr>
-    <button type="button" onclick="cerrarSesion()">Cerrar Sesión / Salir</button>
+    <!-- VISTA: INICIO -->
+    <section id="vista-inicio">
+      <h2 class="titulo-seccion">🔥 En emisión esta temporada <small>datos de MyAnimeList</small></h2>
+      <div class="grid" id="grid-temporada"><p class="nota">Cargando...</p></div>
+
+      <h2 class="titulo-seccion">⭐ Mejor valorados ahora mismo</h2>
+      <div class="grid" id="grid-top"><p class="nota">Cargando...</p></div>
+    </section>
+
+    <!-- VISTA: MIS ANIMES -->
+    <section id="vista-mis" class="oculto">
+      <div id="mis-aviso" class="aviso oculto">
+        <p>Inicia sesión para guardar tus animes y organizarlos por estado.</p>
+        <button type="button" class="btn-primario" data-ir="acceso">Entrar / Registrarme</button>
+      </div>
+      <div id="mis-contenido" class="oculto">
+        <h2 class="titulo-seccion">📚 Mis animes</h2>
+        <div class="recuento" id="recuento"></div>
+        <div class="grid" id="grid-mis"></div>
+      </div>
+    </section>
+
+    <!-- VISTA: ACCESO -->
+    <section id="vista-acceso" class="oculto">
+      <div class="caja-acceso">
+        <h2>Bienvenido a MyAnime</h2>
+        <p class="nota">Puedes navegar sin cuenta. Regístrate para guardar tu lista.</p>
+        <input type="email" id="email" placeholder="Correo electrónico">
+        <input type="password" id="password" placeholder="Contraseña">
+        <div class="fila">
+          <button type="button" class="btn-primario" id="btn-login">Iniciar sesión</button>
+          <button type="button" class="btn-sec" id="btn-registro">Registrarse</button>
+        </div>
+        <p><button type="button" class="btn-sec" id="btn-invitado">Seguir como invitado</button></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== MODAL DETALLE ===== -->
+  <div id="modal" class="oculto">
+    <div class="modal-caja">
+      <button type="button" class="modal-cerrar" id="modal-cerrar">✕</button>
+      <img id="modal-img" alt="">
+      <div class="modal-info">
+        <h2 id="modal-titulo"></h2>
+        <div class="modal-meta" id="modal-meta"></div>
+        <div class="modal-sin" id="modal-sin"></div>
+        <div class="modal-acciones" id="modal-acciones"></div>
+      </div>
+    </div>
   </div>
 
   <script>
-    // 1. PEGA AQUÍ TUS CLAVES REALES DE SUPABASE
+    // =====================================================
+    // CONFIGURACIÓN
+    // =====================================================
     const SUPABASE_URL = 'https://fslqmufsaqggmrlsidpp.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_nyLfzwxfKzmOjH1yBVrrDQ_5oJcwh-w';
-
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // --- AUTENTICACIÓN ---
+    const JIKAN = 'https://api.jikan.moe/v4';
+    const ESTADOS = { viendo: 'Viendo', pendiente: 'Pendiente', completado: 'Completado' };
 
+    let usuario = null;      // usuario logueado (o null si es invitado)
+    let misAnimes = [];      // filas guardadas en Supabase
+    let filtroEstado = 'todos';
+    const mapa = new Map();  // clave -> objeto anime (para abrir el modal al hacer clic)
+    let modalActual = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(t) {
+      return String(t ?? '').replace(/[&<>"']/g, c => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+    const pausa = (ms) => new Promise(r => setTimeout(r, ms));
+
+    // =====================================================
+    // INTRO
+    // =====================================================
+    (function intro() {
+      const titulo = $('intro-titulo');
+      'MyAnime'.split('').forEach((letra, i) => {
+        const s = document.createElement('span');
+        s.textContent = letra;
+        s.style.animationDelay = (0.6 + i * 0.18) + 's';
+        titulo.appendChild(s);
+      });
+
+      let cerrada = false;
+      function cerrarIntro() {
+        if (cerrada) return;
+        cerrada = true;
+        $('intro').classList.add('saliendo');
+        setTimeout(() => $('intro').classList.add('oculto'), 800);
+        try { sessionStorage.setItem('introVista', '1'); } catch (e) {}
+      }
+
+      let yaVista = false;
+      try { yaVista = sessionStorage.getItem('introVista') === '1'; } catch (e) {}
+      if (yaVista) { $('intro').classList.add('oculto'); return; }
+
+      $('btn-skip').addEventListener('click', cerrarIntro);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'Enter') cerrarIntro();
+      });
+      setTimeout(cerrarIntro, 5500);
+    })();
+
+    // =====================================================
+    // NAVEGACIÓN
+    // =====================================================
+    function irA(vista) {
+      ['inicio', 'mis', 'acceso'].forEach(v => $('vista-' + v).classList.toggle('oculto', v !== vista));
+      document.querySelectorAll('nav button').forEach(b =>
+        b.classList.toggle('activo', b.dataset.vista === vista));
+      if (vista === 'mis') pintarMis();
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll('nav button').forEach(b =>
+      b.addEventListener('click', () => irA(b.dataset.vista)));
+    document.addEventListener('click', (e) => {
+      const ir = e.target.closest('[data-ir]');
+      if (ir) irA(ir.dataset.ir);
+    });
+    $('btn-entrar').addEventListener('click', () => irA('acceso'));
+    $('btn-invitado').addEventListener('click', () => irA('inicio'));
+
+    // =====================================================
+    // AUTENTICACIÓN
+    // =====================================================
     async function registrarUsuario() {
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
+      const email = $('email').value.trim();
+      const password = $('password').value;
       if (!email || !password) return alert('Escribe email y contraseña.');
-
       const { error } = await supabaseClient.auth.signUp({ email, password });
       if (error) alert('Error al registrar: ' + error.message);
       else alert('¡Registro correcto! Revisa tu correo para confirmar la cuenta.');
     }
 
     async function iniciarSesion() {
-      const email = document.getElementById('email').value;
-      const password = document.getElementById('password').value;
+      const email = $('email').value.trim();
+      const password = $('password').value;
       if (!email || !password) return alert('Escribe email y contraseña.');
-
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        alert('Error al iniciar sesión: ' + error.message);
-      } else {
-        mostrarPanel(`¡Hola, ${data.user.email}!`, 'Modo: Usuario Registrado', true);
-        cargarAnimes(); // Cargar su lista privada desde Supabase
-      }
-    }
-
-    function entrarInvitado() {
-      mostrarPanel('¡Bienvenido, Visitante!', 'Modo: Invitado (regístrate para guardar tus animes)', false);
-    }
-
-    function mostrarPanel(mensaje, rol, esRegistrado) {
-      document.getElementById('seccion-acceso').classList.add('oculto');
-      document.getElementById('seccion-panel').classList.remove('oculto');
-      document.getElementById('mensaje-bienvenida').innerText = mensaje;
-      document.getElementById('info-rol').innerText = rol;
-
-      if (esRegistrado) {
-        document.getElementById('zona-favoritos').classList.remove('oculto');
-      } else {
-        document.getElementById('zona-favoritos').classList.add('oculto');
-      }
+      if (error) return alert('Error al iniciar sesión: ' + error.message);
+      await establecerUsuario(data.user);
+      $('email').value = '';
+      $('password').value = '';
+      irA('mis');
     }
 
     async function cerrarSesion() {
       await supabaseClient.auth.signOut();
-      document.getElementById('seccion-panel').classList.add('oculto');
-      document.getElementById('seccion-acceso').classList.remove('oculto');
-      document.getElementById('email').value = '';
-      document.getElementById('password').value = '';
-      document.getElementById('lista-animes').innerHTML = '';
+      await establecerUsuario(null);
+      irA('inicio');
     }
 
-    // --- BASE DE DATOS (CRUD CON RLS) ---
+    async function establecerUsuario(u) {
+      usuario = u;
+      $('user-email').textContent = u ? u.email : '';
+      $('btn-entrar').classList.toggle('oculto', !!u);
+      $('btn-salir').classList.toggle('oculto', !u);
+      if (u) await cargarMisAnimes();
+      else { misAnimes = []; pintarMis(); }
+    }
 
-    // Leer los animes del usuario conectado
-    async function cargarAnimes() {
-      const lista = document.getElementById('lista-animes');
-      lista.innerHTML = '<li>Cargando lista...</li>';
+    $('btn-login').addEventListener('click', iniciarSesion);
+    $('btn-registro').addEventListener('click', registrarUsuario);
+    $('btn-salir').addEventListener('click', cerrarSesion);
 
-      // Gracias a RLS, Supabase solo devuelve los del usuario actual
+    // =====================================================
+    // API DE ANIME (Jikan = MyAnimeList, gratis y sin clave)
+    // =====================================================
+    async function jikan(ruta, signal) {
+      for (let intento = 0; intento < 2; intento++) {
+        const r = await fetch(JIKAN + ruta, { signal });
+        if (r.status === 429) { await pausa(1200); continue; } // demasiadas peticiones
+        if (!r.ok) throw new Error('Error ' + r.status);
+        return (await r.json()).data;
+      }
+      throw new Error('La API está saturada, prueba en unos segundos.');
+    }
+
+    // Convierte un anime de la API a nuestro formato
+    function normalizar(a) {
+      return {
+        mal_id: a.mal_id,
+        titulo: a.title_english || a.title,
+        imagen: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url || '',
+        puntuacion: a.score ?? null,
+        sinopsis: a.synopsis || 'Sin sinopsis disponible.',
+        extra: [a.type, a.year, a.episodes ? a.episodes + ' ep.' : null].filter(Boolean).join(' · ')
+      };
+    }
+
+    // =====================================================
+    // PINTAR TARJETAS
+    // =====================================================
+    function clave(o) { return o.id ? 's' + o.id : 'a' + o.mal_id; }
+
+    function tarjetaHTML(o) {
+      mapa.set(clave(o), o);
+      const img = o.imagen
+        ? `<img src="${esc(o.imagen)}" alt="" loading="lazy">`
+        : `<div class="sin-img">?</div>`;
+      const nota = o.puntuacion ? `<div class="nota-badge">★ ${esc(o.puntuacion)}</div>` : '';
+      const est = o.estado
+        ? `<div class="estado-badge e-${esc(o.estado)}">${esc(ESTADOS[o.estado] || o.estado)}</div>` : '';
+      return `<div class="tarjeta" data-k="${clave(o)}">${img}${nota}${est}<div class="nombre">${esc(o.titulo)}</div></div>`;
+    }
+
+    function pintarGrid(idGrid, lista) {
+      const cont = $(idGrid);
+      if (!lista.length) { cont.innerHTML = '<p class="nota">No hay nada que mostrar.</p>'; return; }
+      cont.innerHTML = lista.map(tarjetaHTML).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('.tarjeta');
+      if (t && mapa.has(t.dataset.k)) abrirModal(mapa.get(t.dataset.k));
+    });
+
+    // =====================================================
+    // INICIO: animes de hoy en día
+    // =====================================================
+    async function cargarInicio() {
+      try {
+        const temporada = await jikan('/seasons/now?limit=18&sfw=true');
+        // Jikan puede devolver duplicados entre páginas; los quitamos
+        const vistos = new Set();
+        const unicos = temporada.filter(a => !vistos.has(a.mal_id) && vistos.add(a.mal_id));
+        pintarGrid('grid-temporada', unicos.map(normalizar));
+      } catch (e) {
+        $('grid-temporada').innerHTML = `<p class="nota">No se pudo cargar: ${esc(e.message)}</p>`;
+      }
+      await pausa(700); // respetar el límite de la API
+      try {
+        const top = await jikan('/top/anime?filter=airing&limit=12&sfw=true');
+        pintarGrid('grid-top', top.map(normalizar));
+      } catch (e) {
+        $('grid-top').innerHTML = `<p class="nota">No se pudo cargar: ${esc(e.message)}</p>`;
+      }
+    }
+
+    // =====================================================
+    // BUSCADOR CON AUTOCOMPLETADO
+    // =====================================================
+    let temporizador = null;
+    let controlador = null;
+
+    $('buscar').addEventListener('input', () => {
+      clearTimeout(temporizador);
+      const q = $('buscar').value.trim();
+      if (q.length < 3) { $('resultados').classList.add('oculto'); return; }
+      temporizador = setTimeout(() => buscarAnime(q), 500);
+    });
+
+    async function buscarAnime(q) {
+      if (controlador) controlador.abort();
+      controlador = new AbortController();
+      const box = $('resultados');
+      box.classList.remove('oculto');
+      box.innerHTML = '<div class="res-msg">Buscando...</div>';
+      try {
+        const data = await jikan(`/anime?q=${encodeURIComponent(q)}&limit=6&sfw=true&order_by=popularity`, controlador.signal);
+        if (!data.length) { box.innerHTML = '<div class="res-msg">Sin resultados.</div>'; return; }
+        box.innerHTML = data.map(a => {
+          const o = normalizar(a);
+          mapa.set(clave(o), o);
+          return `<div class="res-item" data-k="${clave(o)}">
+            <img src="${esc(a.images?.jpg?.image_url || '')}" alt="">
+            <div class="res-info">
+              <h4>${esc(o.titulo)}</h4>
+              <div class="res-meta">${o.puntuacion ? '★ ' + esc(o.puntuacion) + ' · ' : ''}${esc(o.extra)}</div>
+              <div class="res-sin">${esc(o.sinopsis)}</div>
+            </div></div>`;
+        }).join('');
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+        box.innerHTML = `<div class="res-msg">${esc(e.message)}</div>`;
+      }
+    }
+
+    $('resultados').addEventListener('click', (e) => {
+      const it = e.target.closest('.res-item');
+      if (!it) return;
+      $('resultados').classList.add('oculto');
+      abrirModal(mapa.get(it.dataset.k));
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.buscador')) $('resultados').classList.add('oculto');
+    });
+
+    // =====================================================
+    // MODAL DE DETALLE
+    // =====================================================
+    function abrirModal(o) {
+      modalActual = o;
+      $('modal-img').src = o.imagen || '';
+      $('modal-titulo').textContent = o.titulo;
+      $('modal-meta').innerHTML =
+        (o.puntuacion ? `<span class="nota-g">★ ${esc(o.puntuacion)}</span>` : 'Sin puntuación') +
+        (o.extra ? ' · ' + esc(o.extra) : '');
+      $('modal-sin').textContent = o.sinopsis || '';
+      pintarAccionesModal();
+      $('modal').classList.remove('oculto');
+    }
+
+    function pintarAccionesModal() {
+      const o = modalActual;
+      const cont = $('modal-acciones');
+      if (!usuario) {
+        cont.innerHTML = `<span class="nota">Inicia sesión para guardarlo en tu lista.</span>
+          <button type="button" class="btn-primario" id="m-login">Entrar</button>`;
+        $('m-login').onclick = () => { cerrarModal(); irA('acceso'); };
+        return;
+      }
+      // ¿Ya está guardado?
+      const guardado = o.id ? o : misAnimes.find(m => m.mal_id && m.mal_id === o.mal_id);
+      if (guardado) {
+        cont.innerHTML = `
+          <label>Estado:
+            <select id="m-estado">
+              ${Object.entries(ESTADOS).map(([k, v]) =>
+                `<option value="${k}" ${guardado.estado === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </label>
+          <button type="button" class="btn-borrar" id="m-borrar">Quitar de mi lista</button>`;
+        $('m-estado').onchange = (e) => cambiarEstado(guardado.id, e.target.value);
+        $('m-borrar').onclick = () => borrarAnime(guardado.id);
+      } else {
+        cont.innerHTML = `<span>Añadir como:</span>
+          <button type="button" class="btn-e e-viendo" data-add="viendo">Viendo</button>
+          <button type="button" class="btn-e e-pendiente" data-add="pendiente">Pendiente</button>
+          <button type="button" class="btn-e e-completado" data-add="completado">Completado</button>`;
+        cont.querySelectorAll('[data-add]').forEach(b =>
+          b.onclick = () => guardarAnime(o, b.dataset.add));
+      }
+    }
+
+    function cerrarModal() { $('modal').classList.add('oculto'); modalActual = null; }
+    $('modal-cerrar').addEventListener('click', cerrarModal);
+    $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) cerrarModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarModal(); });
+
+    // =====================================================
+    // BASE DE DATOS (CRUD con RLS)
+    // =====================================================
+    async function cargarMisAnimes() {
       const { data, error } = await supabaseClient
         .from('animes_favoritos')
         .select('*')
         .order('creado_en', { ascending: false });
-
-      if (error) {
-        lista.innerHTML = '<li>Error al cargar: ' + error.message + '</li>';
-        return;
-      }
-
-      lista.innerHTML = '';
-      if (data.length === 0) {
-        lista.innerHTML = '<li>Aún no has guardado ningún anime.</li>';
-        return;
-      }
-
-      data.forEach(anime => {
-        const li = document.createElement('li');
-        li.innerHTML = `
-          <span>${anime.titulo}</span>
-          <button class="btn-borrar" onclick="borrarAnime(${anime.id})">X</button>
-        `;
-        lista.appendChild(li);
-      });
+      if (error) { alert('Error al cargar tu lista: ' + error.message); return; }
+      misAnimes = data;
+      pintarMis();
     }
 
-    // Guardar un nuevo anime
-    async function agregarAnime() {
-      const input = document.getElementById('nuevo-anime');
-      const titulo = input.value.trim();
-      if (!titulo) return alert('Escribe el nombre de un anime.');
+    async function guardarAnime(o, estado) {
+      const { error } = await supabaseClient.from('animes_favoritos').insert([{
+        titulo: o.titulo,
+        mal_id: o.mal_id,
+        imagen: o.imagen,
+        puntuacion: o.puntuacion,
+        sinopsis: o.sinopsis,
+        estado: estado
+      }]);
+      if (error) return alert('Error al guardar: ' + error.message);
+      await cargarMisAnimes();
+      if (modalActual) pintarAccionesModal();
+    }
 
+    async function cambiarEstado(id, estado) {
       const { error } = await supabaseClient
-        .from('animes_favoritos')
-        .insert([{ titulo: titulo }]);
-
-      if (error) {
-        alert('Error al guardar: ' + error.message);
-      } else {
-        input.value = '';
-        cargarAnimes(); // Refrescar la lista en pantalla
-      }
+        .from('animes_favoritos').update({ estado }).eq('id', id);
+      if (error) return alert('Error al actualizar: ' + error.message);
+      await cargarMisAnimes();
     }
 
-    // Borrar un anime
     async function borrarAnime(id) {
-      const { error } = await supabaseClient
-        .from('animes_favoritos')
-        .delete()
-        .eq('id', id);
-
-      if (error) {
-        alert('Error al borrar: ' + error.message);
-      } else {
-        cargarAnimes();
-      }
+      if (!confirm('¿Quitar este anime de tu lista?')) return;
+      const { error } = await supabaseClient.from('animes_favoritos').delete().eq('id', id);
+      if (error) return alert('Error al borrar: ' + error.message);
+      cerrarModal();
+      await cargarMisAnimes();
     }
+
+    // =====================================================
+    // MIS ANIMES: recuento + filtro por estado
+    // =====================================================
+    function pintarMis() {
+      $('mis-aviso').classList.toggle('oculto', !!usuario);
+      $('mis-contenido').classList.toggle('oculto', !usuario);
+      if (!usuario) return;
+
+      const cuenta = { viendo: 0, pendiente: 0, completado: 0 };
+      misAnimes.forEach(a => { if (cuenta[a.estado] !== undefined) cuenta[a.estado]++; });
+
+      const chips = [['todos', 'Total', misAnimes.length]]
+        .concat(Object.entries(ESTADOS).map(([k, v]) => [k, v, cuenta[k]]));
+      $('recuento').innerHTML = chips.map(([k, nombre, n]) =>
+        `<button type="button" class="chip ${filtroEstado === k ? 'activo' : ''}" data-f="${k}">
+           <b>${n}</b><span>${nombre}</span></button>`).join('');
+      $('recuento').querySelectorAll('.chip').forEach(c =>
+        c.onclick = () => { filtroEstado = c.dataset.f; pintarMis(); });
+
+      const lista = filtroEstado === 'todos' ? misAnimes : misAnimes.filter(a => a.estado === filtroEstado);
+      if (!lista.length) {
+        $('grid-mis').innerHTML = '<p class="nota">Aquí no hay nada todavía. ¡Usa el buscador de arriba para añadir animes!</p>';
+        return;
+      }
+      pintarGrid('grid-mis', lista.map(a => ({ ...a, extra: '' })));
+    }
+
+    // =====================================================
+    // ARRANQUE
+    // =====================================================
+    (async function iniciar() {
+      cargarInicio();
+      // Recuperar sesión si ya estaba iniciada
+      const { data } = await supabaseClient.auth.getSession();
+      if (data.session) await establecerUsuario(data.session.user);
+    })();
   </script>
 </body>
 </html>
