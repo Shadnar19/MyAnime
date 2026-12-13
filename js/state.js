@@ -2,14 +2,23 @@
 // ESTADO compartido de la aplicación
 // =====================================================
 export const S = {
-  usuario: null,       // usuario logueado (null = invitado)
-  misAnimes: [],       // filas guardadas en Supabase
-  filtro: 'todos',     // filtro activo en "Mi lista"
-  mapa: new Map()      // clave -> anime (para abrir la ficha al hacer clic)
+  usuario: null,        // usuario logueado (null = invitado)
+  misAnimes: [],        // filas guardadas en Supabase
+  mapa: new Map(),      // clave -> anime (para abrir la ficha al hacer clic)
+
+  // Filtros de "Mi lista"
+  filtro: 'todos',      // estado
+  busqueda: '',         // texto del buscador interno
+  orden: 'reciente',
+  soloFav: false,
+  generoFiltro: null,
+
+  // Lista pública (enlace compartido)
+  filtroPub: 'todos'
 };
 
-// Clave única: los guardados usan su id de la BD, los de la API su id de AniList
-export const clave = (o) => (o.id ? 's' + o.id : 'a' + o.anilist_id);
+// Clave única: guardados -> id de la BD; públicos -> _k; API -> id de AniList
+export const clave = (o) => o._k || (o.id ? 's' + o.id : 'a' + o.anilist_id);
 
 export function registrar(o) {
   S.mapa.set(clave(o), o);

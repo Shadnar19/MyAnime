@@ -73,11 +73,49 @@
       <div id="mis-contenido" class="oculto">
         <div class="mis-cab">
           <h2 class="titulo-pagina">Mi lista</h2>
-          <button type="button" class="btn btn-fantasma" data-abrir-buscador>+ Añadir anime</button>
+          <div class="mis-botones">
+            <button type="button" class="btn btn-fantasma" id="btn-exportar">Exportar CSV</button>
+            <button type="button" class="btn btn-fantasma" id="btn-compartir">Compartir</button>
+            <button type="button" class="btn btn-acento" data-abrir-buscador>+ Añadir anime</button>
+          </div>
         </div>
         <div id="stats" class="stats"></div>
-        <div id="generos-top" class="generos-top"></div>
+        <div id="graficos" class="graficos"></div>
+
+        <div class="herramientas">
+          <input type="search" id="mis-busca" placeholder="Buscar en mi lista…" autocomplete="off" aria-label="Buscar en mi lista">
+          <select id="mis-orden" aria-label="Ordenar por">
+            <option value="reciente">Más recientes</option>
+            <option value="antiguo">Más antiguos</option>
+            <option value="mi_nota">Mi nota</option>
+            <option value="nota_anilist">Nota de AniList</option>
+            <option value="titulo">Título (A-Z)</option>
+            <option value="terminado">Terminados hace poco</option>
+          </select>
+          <button type="button" class="tab" id="mis-fav">♥ Favoritos</button>
+        </div>
+        <div id="mis-resumen" class="resumen"></div>
         <div id="grid-mis" class="rejilla"></div>
+      </div>
+    </section>
+
+    <!-- VISTA: LISTA PÚBLICA (enlace compartido) -->
+    <section id="vista-publica" class="vista oculto">
+      <div id="pub-vacio" class="vacio oculto">
+        <h2>Lista no disponible</h2>
+        <p id="pub-vacio-txt">Este enlace no existe, está desactivado o la lista está vacía.</p>
+        <button type="button" class="btn btn-acento" data-ir="inicio">Ir al inicio</button>
+      </div>
+      <div id="pub-contenido" class="oculto">
+        <div class="mis-cab">
+          <div>
+            <p class="kicker">Lista compartida</p>
+            <h2 class="titulo-pagina">Una lista de MyAnime</h2>
+          </div>
+          <button type="button" class="btn btn-acento" data-ir="acceso">Crear la mía</button>
+        </div>
+        <div id="pub-stats" class="stats"></div>
+        <div id="grid-pub" class="rejilla"></div>
       </div>
     </section>
 
@@ -130,6 +168,17 @@
         <div class="tags" id="modal-generos"></div>
         <p class="modal-sin" id="modal-sin"></p>
         <div class="modal-acciones" id="modal-acciones"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MODAL: COMPARTIR LISTA ===== -->
+  <div id="modal-compartir" class="modal oculto" role="dialog" aria-modal="true" aria-label="Compartir mi lista">
+    <div class="modal-caja modal-chica">
+      <button type="button" class="modal-cerrar" id="compartir-cerrar" aria-label="Cerrar">✕</button>
+      <div class="modal-info">
+        <h2>Compartir mi lista</h2>
+        <div id="compartir-cuerpo" class="compartir-cuerpo"></div>
       </div>
     </div>
   </div>

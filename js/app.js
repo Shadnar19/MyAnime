@@ -9,14 +9,18 @@ import * as API from './api.js';
 import { iniciarIntro } from './intro.js';
 import { abrirModal, cerrarModal, modalAbierto } from './modal.js';
 import { iniciarBuscador, abrirBuscador, cerrarBuscador, buscadorAbierto } from './buscador.js';
+import { iniciarCompartir, abrirCompartir, cerrarCompartir, compartirAbierto } from './compartir.js';
+import { exportarCSV } from './exportar.js';
 import {
-  pintarInicio, repintarInicio, pintarMis, iniciarFilas,
+  pintarInicio, repintarInicio, pintarMis, pintarPublica, iniciarFilas, iniciarMis,
   mostrarCargaInicio, mostrarErrorInicio
 } from './vistas.js';
 
+const VISTAS = ['inicio', 'mis', 'acceso', 'publica'];
+
 // ---------- Navegación entre vistas ----------
 function navegar(vista) {
-  ['inicio', 'mis', 'acceso'].forEach((v) => $('vista-' + v).classList.toggle('oculto', v !== vista));
+  VISTAS.forEach((v) => $('vista-' + v).classList.toggle('oculto', v !== vista));
   document.querySelectorAll('.menu button').forEach((b) => b.classList.toggle('activo', b.dataset.vista === vista));
   if (vista === 'mis') pintarMis();
   window.scrollTo(0, 0);
@@ -27,8 +31,11 @@ document.querySelectorAll('.menu button').forEach((b) => b.addEventListener('cli
 
 // ---------- Clics globales (delegación de eventos) ----------
 document.addEventListener('click', (e) => {
-  const tarjeta = e.target.closest('.tarjeta');
-  if (tarjeta && S.mapa.has(tarjeta.dataset.k)) return abrirModal(S.mapa.get(tarjeta.dataset.k));
+  // Los controles rápidos de la tarjeta (favorito, estado, +1) tienen su propio manejador
+  if (e.target.closest('.rapido, .corazon')) return;
+
+  const item = e.target.closest('.tarjeta, .mini');
+  if (item && S.mapa.has(item.dataset.k)) return abrirModal(S.mapa.get(item.dataset.k));
 
   const ir = e.target.closest('[data-ir]');
   if (ir) return navegar(ir.dataset.ir);
@@ -37,21 +44,30 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  const escribiendo = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+  const escribiendo = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
 
   if (e.key === 'Escape') {
-    if (modalAbierto()) cerrarModal();
+    if (compartirAbierto()) cerrarCompartir();
+    else if (modalAbierto()) cerrarModal();
     else if (buscadorAbierto()) cerrarBuscador();
   } else if (e.key === 'Enter' && document.activeElement?.classList.contains('tarjeta')) {
     const t = document.activeElement;
     if (S.mapa.has(t.dataset.k)) abrirModal(S.mapa.get(t.dataset.k));
   } else if ((e.key === '/' && !escribiendo) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
     e.preventDefault();
-    if (!buscadorAbierto() && !modalAbierto()) abrirBuscador();
+    if (!buscadorAbierto() && !modalAbierto() && !compartirAbierto()) abrirBuscador();
   }
 });
 
 $('btn-buscar').addEventListener('click', abrirBuscador);
+
+// ---------- Exportar y compartir ----------
+$('btn-exportar').addEventListener('click', () => {
+  if (!S.misAnimes.length) return toast('Tu lista está vacía.', 'error');
+  exportarCSV(S.misAnimes);
+  toast('Lista exportada', 'ok');
+});
+$('btn-compartir').addEventListener('click', abrirCompartir);
 
 // ---------- Sesión de usuario ----------
 function pintarCabecera() {
@@ -70,6 +86,9 @@ function refrescarTodo() {
 async function aplicarUsuario(usuario) {
   S.usuario = usuario;
   S.filtro = 'todos';
+  S.soloFav = false;
+  S.generoFiltro = null;
+  S.busqueda = '';
   S.misAnimes = [];
   if (usuario) {
     try { S.misAnimes = await DB.cargar(); }
@@ -126,8 +145,24 @@ async function cargarInicio() {
   }
 }
 
+// Si el enlace trae ?lista=TOKEN, se abre esa lista compartida
+async function cargarPublica(token) {
+  navegar('publica');
+  try {
+    pintarPublica(await DB.listaPublica(token));
+  } catch (err) {
+    pintarPublica([], 'No se pudo cargar la lista: ' + err.message);
+  }
+}
+
 iniciarIntro();
 iniciarBuscador();
+iniciarCompartir();
 iniciarFilas();
+iniciarMis();
 cargarInicio();
+
+const tokenPublico = new URLSearchParams(location.search).get('lista');
+if (tokenPublico) cargarPublica(tokenPublico);
+
 Auth.sesionActual().then((u) => { if (u) aplicarUsuario(u); });

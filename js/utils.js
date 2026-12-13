@@ -41,7 +41,7 @@ export function toast(mensaje, tipo = 'info') {
   }, 3800);
 }
 
-// Pide a app.js que cambie de vista ('inicio' | 'mis' | 'acceso')
+// Pide a app.js que cambie de vista ('inicio' | 'mis' | 'acceso' | 'publica')
 export function navegar(vista) {
   document.dispatchEvent(new CustomEvent('navegar', { detail: vista }));
 }
@@ -49,4 +49,36 @@ export function navegar(vista) {
 // Avisa de que la lista guardada ha cambiado (para repintar pantallas)
 export function avisarCambioLista() {
   document.dispatchEvent(new CustomEvent('lista-cambiada'));
+}
+
+// Fecha de hoy en formato AAAA-MM-DD (hora local)
+export const hoy = () => new Date().toLocaleDateString('sv-SE');
+
+// "2026-12-12" -> "12 dic 2026"
+export function fechaCorta(f) {
+  if (!f) return '';
+  return new Date(f + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// Total de episodios de un anime (columna propia o, si falta, el "12 ep." del texto extra)
+export function totalEpisodios(a) {
+  if (a.episodios) return Number(a.episodios);
+  const m = /(\d+)\s*ep/.exec(a.extra || '');
+  return m ? Number(m[1]) : null;
+}
+
+// Minúsculas y sin tildes, para buscar "pokemon" y encontrar "Pokémon"
+export const normalizarTexto = (s) =>
+  String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// Descarga un archivo generado en el navegador
+export function descargar(nombre, contenido, tipo) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nombre;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

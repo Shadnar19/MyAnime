@@ -47,8 +47,9 @@
 
 /* ---------- Vistas ---------- */
 main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 60px; min-height: 70vh; }
-.vista { animation: vista-entra .4s ease; }
-@keyframes vista-entra { from { opacity: 0; transform: translateY(8px); } }
+/* Sin animación al cambiar de vista: al pasar de display:none a visible el navegador
+   reinicia las animaciones y se veía un parpadeo en el hero. */
+.vista { animation: none; }
 .titulo-pagina { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.03em; }
 
 /* ---------- Hero ---------- */
@@ -58,23 +59,24 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 60px; min-he
   border-radius: 20px; overflow: hidden;
   background: var(--superficie);
   display: flex; align-items: flex-end;
+  isolation: isolate;
 }
+/* inset negativo: evita la fina línea clara que aparecía en el borde por redondeo de píxeles */
 .hero-fondo {
-  position: absolute; inset: 0;
+  position: absolute; inset: -2px;
   background-size: cover; background-position: center 25%;
-  animation: hero-zoom 9s ease-out forwards;
 }
-@keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
 .hero-vela {
-  position: absolute; inset: 0;
+  position: absolute; inset: -2px;
   background:
     linear-gradient(90deg, rgba(10,10,13,.95) 0%, rgba(10,10,13,.65) 42%, rgba(10,10,13,.05) 100%),
     linear-gradient(0deg, rgba(10,10,13,.95) 0%, transparent 45%);
 }
 .hero-cont {
   position: relative; padding: clamp(24px, 5vw, 56px); max-width: 640px;
-  animation: hero-texto .7s .1s both cubic-bezier(.2, .9, .2, 1);
 }
+/* Solo anima al cambiar de anime (la clase se quita al terminar, así no se repite al volver a Inicio) */
+.hero-cont.entra { animation: hero-texto .6s both cubic-bezier(.2, .9, .2, 1); }
 @keyframes hero-texto { from { opacity: 0; transform: translateY(22px); } }
 .hero h1 { font-size: clamp(2rem, 5.5vw, 3.8rem); letter-spacing: -.03em; margin-bottom: 14px; }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--suave); font-size: .9rem; margin-bottom: 14px; }
@@ -196,4 +198,59 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 60px; min-he
   .fila-num { font-size: 2.4rem; }
   .fila-flechas { display: none; }
   .hero { min-height: 520px; }
+}
+
+/* =====================================================
+   NOVEDADES: Mi lista ampliada
+   ===================================================== */
+.mis-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Gráficos */
+.graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+.graficos:empty { display: none; }
+.graf { background: var(--superficie); border: 1px solid var(--linea); border-radius: 18px; padding: 20px; min-width: 0; }
+.graf h3 {
+  font-family: var(--fuente); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--suave); margin-bottom: 14px;
+}
+.graf .sub { color: var(--suave); font-size: .78rem; margin: 12px 0 4px; }
+.graf .sub:first-of-type { margin-top: 0; }
+
+.barra-gen {
+  display: grid; grid-template-columns: 92px 1fr 24px; align-items: center; gap: 10px;
+  width: 100%; background: none; border: none; padding: 6px 0; text-align: left; font-size: .85rem;
+}
+.barra-gen .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-gen .pista { height: 8px; background: var(--superficie2); border-radius: 8px; overflow: hidden; }
+.barra-gen .pista i { display: block; height: 100%; background: var(--acento); border-radius: 8px; transition: width .4s; }
+.barra-gen b { color: var(--suave); text-align: right; font-weight: 500; }
+.barra-gen:hover .nom, .barra-gen.activa .nom { color: var(--acento); }
+.barra-gen.activa .pista { box-shadow: 0 0 0 1px var(--acento); }
+
+.mini { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: none; padding: 5px 0; text-align: left; }
+.mini img { width: 34px; height: 48px; object-fit: cover; border-radius: 6px; background: var(--superficie2); flex-shrink: 0; }
+.mini span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; }
+.mini:hover span { color: var(--acento); }
+.mini b { color: #ffd166; font-size: .9rem; }
+.mini b.sube { color: var(--completado); }
+.mini b.baja { color: #ff8a80; }
+
+/* Herramientas: buscar, ordenar, favoritos */
+.herramientas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+.herramientas input[type="search"], .herramientas select {
+  background: var(--superficie); color: var(--texto); border: 1px solid var(--linea);
+  border-radius: 10px; padding: 10px 14px; font: inherit; font-size: .92rem; color-scheme: dark;
+}
+.herramientas input[type="search"] { flex: 1 1 240px; min-width: 0; }
+.herramientas input:focus, .herramientas select:focus { outline: none; border-color: var(--acento); }
+.resumen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; min-height: 1.6em; color: var(--suave); font-size: .85rem; }
+.chip-filtro {
+  background: var(--acento-suave); border: 1px solid var(--acento); color: var(--acento);
+  border-radius: 999px; padding: 3px 12px; font-size: .8rem; font-weight: 700;
+}
+.rejilla { margin-top: 18px; }
+
+@media (max-width: 760px) {
+  .mis-botones { width: 100%; }
+  .mis-botones .btn { flex: 1 1 auto; }
 }

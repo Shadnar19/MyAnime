@@ -48,6 +48,7 @@ function normalizar(m) {
     puntuacion: m.averageScore != null ? Math.round(m.averageScore) / 10 : null, // 0-100 -> 0-10
     sinopsis: limpiarHTML(m.description) || 'Sin sinopsis disponible.',
     generos: m.genres || [],
+    episodios: m.episodes ?? null,
     extra: [formato(m.format), m.seasonYear, m.episodes ? m.episodes + ' ep.' : null].filter(Boolean).join(' · ')
   };
 }
